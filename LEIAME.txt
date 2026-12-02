@@ -1,0 +1,21 @@
+CALCULADORA DE HORAS (PWA)
+
+1) HOSPEDAR
+Envie TODOS os arquivos desta pasta para um servidor com HTTPS (obrigatorio para o modo offline).
+Opcoes gratuitas/simples: servidor da propria empresa, GitHub Pages, Netlify, Cloudflare Pages.
+Teste local: na pasta, rode "python3 -m http.server 8000" e abra http://localhost:8000
+
+2) INSTALAR NO CELULAR (cada pessoa, uma vez, com internet)
+- iPhone: abrir o link no SAFARI > Compartilhar > "Adicionar a Tela de Inicio".
+- Android: abrir no Chrome > menu (3 pontos) > "Instalar app" / "Adicionar a tela inicial".
+Depois disso funciona sem internet.
+
+3) LOGO E CORES
+- Logo do cabecalho: substitua icons/logo.png (PNG transparente, versao clara/branca, ~360x108).
+- Icones do app: substitua icons/icon-192.png, icons/icon-512.png e icons/apple-touch-icon.png (180x180)
+  pela logo da empresa sobre fundo colorido, sem transparencia.
+- Cores: bloco :root no inicio do index.html (e theme_color/background_color no manifest.webmanifest).
+
+4) ATUALIZAR O APP
+Depois de alterar qualquer arquivo, mude o numero da versao em sw.js (CACHE = "calc-horas-v2", v3...)
+para que os celulares baixem a versao nova.
