@@ -20,29 +20,36 @@
   header{background:#fff;border-bottom:4px solid var(--accent);padding:calc(10px + env(safe-area-inset-top)) 20px 10px;display:flex;align-items:center;gap:14px}
   header img{height:44px;width:auto}
   header h1{margin:0;font-size:1.1rem;font-weight:600;color:var(--primary)}
-  main{max-width:480px;margin:0 auto;padding:20px 20px calc(24px + env(safe-area-inset-bottom))}
-  p.sub{margin:0 0 18px;color:var(--muted)}
+  main{max-width:1000px;margin:0 auto;padding:20px 20px calc(24px + env(safe-area-inset-bottom))}
+  .grid{display:grid;grid-template-columns:1fr;gap:20px;align-items:start}
+  @media(min-width:760px){.grid{grid-template-columns:1fr 1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+  .card h2{margin:0 0 4px;font-size:1.15rem;color:var(--primary)}
+  p.sub{margin:0 0 18px;color:var(--muted);font-size:.95rem}
   .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  label{display:block;font-size:.9rem;margin-bottom:6px}
-  .time{display:flex;align-items:center;justify-content:center;gap:4px;height:56px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+  label,.lbl{display:block;font-size:.9rem;margin-bottom:6px}
+  .time{display:flex;align-items:center;justify-content:center;gap:4px;height:56px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 10px}
   .time:focus-within{outline:3px solid var(--accent);outline-offset:2px}
-  .time input{width:2.2ch;font:inherit;font-size:1.6rem;font-weight:600;text-align:center;border:0;background:transparent;color:var(--text);padding:0;min-width:0;width:44px}
+  .time input{font:inherit;font-size:1.5rem;font-weight:600;text-align:center;border:0;background:transparent;color:var(--text);padding:0;min-width:0;width:44px}
+  .time input.wide{flex:1;width:100%;text-align:left;padding-left:6px}
   .time input:focus{outline:none}
-  .time span{font-size:1.6rem;font-weight:600;color:var(--muted)}
-  input:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-  .btns{margin:18px 0}
+  .time span{font-size:1rem;font-weight:600;color:var(--muted)}
+  .time span.sep{font-size:1.5rem}
+  .field{margin-bottom:14px}
   button{height:50px;border:0;border-radius:8px;font:inherit;font-weight:700;cursor:pointer}
-  #calc{background:var(--primary);color:#fff}
-  #limpar{background:var(--accent);color:#16202D}
+  button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .btns{margin:18px 0}
+  .calc{background:var(--primary);color:#fff}
+  .limpar{background:var(--accent);color:#16202D}
   .res{display:none;margin-top:6px}
   .res.on{display:block}
-  .box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;text-align:center}
+  .box{background:var(--bg);border-radius:8px;padding:14px;text-align:center}
   .box b{display:block;font-size:2rem}
   .box span{font-size:.85rem;color:var(--muted)}
-  .texto{margin-top:12px;background:var(--card);border-left:6px solid var(--accent);border-radius:8px;padding:16px;text-align:center}
+  .texto{margin-top:12px;background:var(--bg);border-left:6px solid var(--accent);border-radius:8px;padding:16px;text-align:center}
   .texto strong{display:block;font-size:1.4rem;margin:6px 0}
   .texto small{color:var(--muted)}
-  #erro{color:#B3261E;margin-top:10px;min-height:1.2em}
+  .erro{color:#B3261E;margin-top:10px;min-height:1.2em}
   #status{margin-top:22px;text-align:center;font-size:.8rem;color:var(--muted)}
 </style>
 </head>
@@ -52,35 +59,98 @@
   <h1>Calculadora de Horas</h1>
 </header>
 <main>
-  <p class="sub">Calcule a diferença entre dois horários</p>
-  <div class="row">
-    <div><label for="ih">Hora inicial</label>
-      <div class="time"><input id="ih" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="--" autocomplete="off" aria-label="Hora inicial, horas"><span>:</span><input id="im" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="--" autocomplete="off" aria-label="Hora inicial, minutos"></div></div>
-    <div><label for="fh">Hora final</label>
-      <div class="time"><input id="fh" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="--" autocomplete="off" aria-label="Hora final, horas"><span>:</span><input id="fm" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="--" autocomplete="off" aria-label="Hora final, minutos"></div></div>
-  </div>
-  <div class="row btns">
-    <button id="calc" type="button">Calcular</button>
-    <button id="limpar" type="button">Limpar</button>
-  </div>
-  <div id="erro" role="alert"></div>
-  <div class="res" id="res" aria-live="polite">
+<div class="grid">
+
+  <!-- 1) HORAS -->
+  <section class="card" aria-labelledby="t1">
+    <h2 id="t1">Diferença entre horários</h2>
+    <p class="sub">Calcule o tempo entre duas horas</p>
     <div class="row">
-      <div class="box"><span>Horas</span><b id="h">0</b></div>
-      <div class="box"><span>Minutos</span><b id="m">0</b></div>
+      <div><label for="ih">Hora inicial</label>
+        <div class="time"><input id="ih" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="--" autocomplete="off" aria-label="Hora inicial, horas"><span class="sep">:</span><input id="im" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="--" autocomplete="off" aria-label="Hora inicial, minutos"></div></div>
+      <div><label for="fh">Hora final</label>
+        <div class="time"><input id="fh" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="--" autocomplete="off" aria-label="Hora final, horas"><span class="sep">:</span><input id="fm" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="--" autocomplete="off" aria-label="Hora final, minutos"></div></div>
     </div>
-    <div class="texto">Diferença entre as horas é:<strong id="txt"></strong><small id="dec"></small></div>
-  </div>
-  <div id="status"></div>
+    <div class="row btns">
+      <button id="calc" class="calc" type="button">Calcular</button>
+      <button id="limpar" class="limpar" type="button">Limpar</button>
+    </div>
+    <div id="erro" class="erro" role="alert"></div>
+    <div class="res" id="res" aria-live="polite">
+      <div class="row">
+        <div class="box"><span>Horas</span><b id="h">0</b></div>
+        <div class="box"><span>Minutos</span><b id="m">0</b></div>
+      </div>
+      <div class="texto">Diferença entre as horas é:<strong id="txt"></strong><small id="dec"></small></div>
+    </div>
+  </section>
+
+  <!-- 2) VELOCIDADE MÉDIA -->
+  <section class="card" aria-labelledby="t2">
+    <h2 id="t2">Velocidade média</h2>
+    <p class="sub">Calcule os km/h a partir da distância e do tempo</p>
+    <div class="field">
+      <label for="vd">Distância</label>
+      <div class="time"><input id="vd" class="wide" type="text" inputmode="decimal" enterkeyhint="next" placeholder="0" autocomplete="off"><span>km</span></div>
+    </div>
+    <div class="field">
+      <span class="lbl">Tempo</span>
+      <div class="time">
+        <input id="vh" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="00" autocomplete="off" aria-label="Tempo, horas"><span>h</span>
+        <input id="vm" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="00" autocomplete="off" aria-label="Tempo, minutos"><span>min</span>
+      </div>
+    </div>
+    <div class="row btns">
+      <button id="vcalc" class="calc" type="button">Calcular</button>
+      <button id="vlimpar" class="limpar" type="button">Limpar</button>
+    </div>
+    <div id="verro" class="erro" role="alert"></div>
+    <div class="res" id="vres" aria-live="polite">
+      <div class="texto">Velocidade média:<strong id="vvel"></strong><small id="vinfo"></small></div>
+    </div>
+  </section>
+
+</div>
+<div id="status"></div>
 </main>
 <script>
 const $ = id => document.getElementById(id);
 const plural = (n, s, p) => `${n} ${n === 1 ? s : p}`;
+const pad = n => String(n).padStart(2, "0");
+
+/* Campos numéricos: pulam sozinhos para o próximo ao completar 2 dígitos */
+function ligar(lista, limites, tamanhos, aoFinal){
+  lista.forEach((el, i) => {
+    const lim = limites[i], tam = tamanhos[i];
+    const avancar = () => {
+      if(i < lista.length - 1) lista[i + 1].focus();
+      else { el.blur(); aoFinal(); }
+    };
+    el.addEventListener("focus", () => setTimeout(() => el.select(), 0));
+    el.addEventListener("input", () => {
+      el.value = el.value.replace(/\D/g, "").slice(0, tam);
+      // 1º dígito que não pode iniciar um número válido (ex.: 3 nas horas, 7 nos minutos): completa com zero
+      if(tam === 2 && el.value.length === 1 && Number(el.value) > Math.floor(lim / 10)) el.value = "0" + el.value;
+      if(tam === 2 && el.value.length === 2){
+        if(Number(el.value) > lim) el.value = String(lim);
+        avancar();
+      }
+    });
+    el.addEventListener("keydown", e => {
+      if(e.key === "Backspace" && el.value === "" && i > 0){ e.preventDefault(); lista[i - 1].focus(); }
+      if(e.key === "Enter"){ e.preventDefault(); avancar(); }
+    });
+    el.addEventListener("blur", () => { if(tam === 2 && el.value.length === 1) el.value = "0" + el.value; });
+  });
+}
+
+/* ---------- 1) Diferença entre horários ---------- */
+const campos = ["ih","im","fh","fm"].map($);
+
 function lerHora(h, m){
   if(h.value === "") return null;
   return Number(h.value) * 60 + Number(m.value || 0);
 }
-
 function calcular(){
   $("erro").textContent = "";
   const a = lerHora($("ih"), $("im")), b = lerHora($("fh"), $("fm"));
@@ -96,40 +166,50 @@ function calcular(){
   $("txt").textContent = `${plural(h,"hora","horas")} e ${plural(m,"minuto","minutos")}`;
   $("dec").textContent = `(${(d/60).toFixed(2).replace(".",",")} h no formato decimal)`;
   $("res").classList.add("on");
+
+  // Leva o tempo calculado para a calculadora de velocidade média
+  $("vh").value = pad(h); $("vm").value = pad(m);
+  if($("vd").value.trim() !== "") calcularVel();
+  else { $("vres").classList.remove("on"); $("verro").textContent = ""; }
 }
 function limpar(){
   campos.forEach(c => c.value = "");
   $("erro").textContent = ""; $("res").classList.remove("on");
   campos[0].focus();
 }
-
-// Digitação: hora -> minutos -> próxima hora -> minutos -> calcula
-const campos = ["ih","im","fh","fm"].map($);
-const LIMITE = {ih:23, im:59, fh:23, fm:59};
-campos.forEach((el, i) => {
-  const lim = LIMITE[el.id];
-  el.addEventListener("focus", () => setTimeout(() => el.select(), 0));
-  el.addEventListener("input", () => {
-    el.value = el.value.replace(/\D/g, "").slice(0, 2);
-    // 1º dígito que não pode iniciar um número válido (ex.: 3 nas horas, 7 nos minutos): completa com zero
-    if(el.value.length === 1 && Number(el.value) > Math.floor(lim / 10)) el.value = "0" + el.value;
-    if(el.value.length === 2){
-      if(Number(el.value) > lim) el.value = String(lim);
-      if(i < 3) campos[i + 1].focus();
-      else { el.blur(); calcular(); }
-    }
-  });
-  el.addEventListener("keydown", e => {
-    if(e.key === "Backspace" && el.value === "" && i > 0){ e.preventDefault(); campos[i - 1].focus(); }
-    if(e.key === "Enter"){ e.preventDefault(); el.blur(); calcular(); }
-  });
-  el.addEventListener("blur", () => { if(el.value.length === 1) el.value = "0" + el.value; });
-});
-
+ligar(campos, [23,59,23,59], [2,2,2,2], calcular);
 $("calc").addEventListener("click", calcular);
 $("limpar").addEventListener("click", limpar);
 
-// Modo offline
+/* ---------- 2) Velocidade média ---------- */
+const tempo = ["vh","vm"].map($);
+
+function calcularVel(){
+  $("verro").textContent = "";
+  $("vres").classList.remove("on");
+  const km = parseFloat($("vd").value.replace(",", "."));
+  const seg = Number($("vh").value || 0) * 3600 + Number($("vm").value || 0) * 60;
+  if(isNaN(km)){ $("verro").textContent = "Informe a distância em km."; return; }
+  if(seg <= 0){ $("verro").textContent = "Informe o tempo (horas e minutos)."; return; }
+  const vel = km / (seg / 3600);
+  const fmt = n => n.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  $("vvel").textContent = `${fmt(vel)} km/h`;
+  $("vinfo").textContent = `(${fmt(km)} km em ${Math.floor(seg/3600)}h ${pad(Math.floor(seg%3600/60))}min)`;
+  $("vres").classList.add("on");
+}
+function limparVel(){
+  $("vd").value = ""; tempo.forEach(c => c.value = "");
+  $("verro").textContent = ""; $("vres").classList.remove("on");
+  $("vd").focus();
+}
+$("vd").addEventListener("input", () => { $("vd").value = $("vd").value.replace(/[^\d.,]/g, ""); });
+$("vd").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); $("vh").focus(); } });
+$("vd").addEventListener("focus", () => setTimeout(() => $("vd").select(), 0));
+ligar(tempo, [99,59], [2,2], calcularVel);
+$("vcalc").addEventListener("click", calcularVel);
+$("vlimpar").addEventListener("click", limparVel);
+
+/* Modo offline */
 if("serviceWorker" in navigator){
   navigator.serviceWorker.register("sw.js").then(()=>{
     $("status").textContent = navigator.onLine ? "" : "Modo offline";
