@@ -202,10 +202,29 @@ function limparVel(){
   $("verro").textContent = ""; $("vres").classList.remove("on");
   $("vd").focus();
 }
-$("vd").addEventListener("input", () => { $("vd").value = $("vd").value.replace(/[^\d.,]/g, ""); });
-$("vd").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); $("vh").focus(); } });
+// Calcula sozinho assim que há distância e tempo, sem mostrar erro enquanto a pessoa digita
+function dadosVel(){
+  const km = parseFloat($("vd").value.replace(",", "."));
+  const seg = Number($("vh").value || 0) * 3600 + Number($("vm").value || 0) * 60;
+  return { km, seg, ok: !isNaN(km) && seg > 0 };
+}
+function atualizarVel(){
+  $("verro").textContent = "";
+  if(dadosVel().ok) calcularVel(); else $("vres").classList.remove("on");
+}
+$("vd").addEventListener("input", () => {
+  $("vd").value = $("vd").value.replace(/[^\d.,]/g, "");
+  atualizarVel();
+});
+$("vd").addEventListener("keydown", e => {
+  if(e.key === "Enter"){
+    e.preventDefault();
+    if(dadosVel().ok){ $("vd").blur(); calcularVel(); } else $("vh").focus();
+  }
+});
 $("vd").addEventListener("focus", () => setTimeout(() => $("vd").select(), 0));
 ligar(tempo, [99,59], [2,2], calcularVel);
+tempo.forEach(c => c.addEventListener("input", atualizarVel));
 $("vcalc").addEventListener("click", calcularVel);
 $("vlimpar").addEventListener("click", limparVel);
 
