@@ -24,7 +24,11 @@
   p.sub{margin:0 0 18px;color:var(--muted)}
   .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   label{display:block;font-size:.9rem;margin-bottom:6px}
-  input[type=time]{width:100%;height:52px;font:inherit;font-size:1.25rem;font-weight:500;text-align:center;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text)}
+  .time{display:flex;align-items:center;justify-content:center;gap:4px;height:56px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+  .time:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+  .time input{width:2.2ch;font:inherit;font-size:1.6rem;font-weight:600;text-align:center;border:0;background:transparent;color:var(--text);padding:0;min-width:0;width:44px}
+  .time input:focus{outline:none}
+  .time span{font-size:1.6rem;font-weight:600;color:var(--muted)}
   input:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
   .btns{margin:18px 0}
   button{height:50px;border:0;border-radius:8px;font:inherit;font-weight:700;cursor:pointer}
@@ -50,8 +54,10 @@
 <main>
   <p class="sub">Calcule a diferença entre dois horários</p>
   <div class="row">
-    <div><label for="ini">Hora inicial</label><input type="time" id="ini" value="08:00"></div>
-    <div><label for="fim">Hora final</label><input type="time" id="fim" value="12:00"></div>
+    <div><label for="ih">Hora inicial</label>
+      <div class="time"><input id="ih" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="--" autocomplete="off" aria-label="Hora inicial, horas"><span>:</span><input id="im" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="--" autocomplete="off" aria-label="Hora inicial, minutos"></div></div>
+    <div><label for="fh">Hora final</label>
+      <div class="time"><input id="fh" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="--" autocomplete="off" aria-label="Hora final, horas"><span>:</span><input id="fm" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="--" autocomplete="off" aria-label="Hora final, minutos"></div></div>
   </div>
   <div class="row btns">
     <button id="calc" type="button">Calcular</button>
@@ -70,16 +76,20 @@
 <script>
 const $ = id => document.getElementById(id);
 const plural = (n, s, p) => `${n} ${n === 1 ? s : p}`;
-function aMin(v){ const [h,m] = v.split(":").map(Number); return h*60+m; }
+function lerHora(h, m){
+  if(h.value === "") return null;
+  return Number(h.value) * 60 + Number(m.value || 0);
+}
 
 function calcular(){
   $("erro").textContent = "";
-  if(!$("ini").value || !$("fim").value){
+  const a = lerHora($("ih"), $("im")), b = lerHora($("fh"), $("fm"));
+  if(a === null || b === null){
     $("res").classList.remove("on");
     $("erro").textContent = "Informe a hora inicial e a hora final.";
     return;
   }
-  let d = aMin($("fim").value) - aMin($("ini").value);
+  let d = b - a;
   if(d < 0) d += 1440; // virou o dia
   const h = Math.floor(d/60), m = d % 60;
   $("h").textContent = h; $("m").textContent = m;
@@ -88,9 +98,34 @@ function calcular(){
   $("res").classList.add("on");
 }
 function limpar(){
-  $("ini").value = ""; $("fim").value = "";
+  campos.forEach(c => c.value = "");
   $("erro").textContent = ""; $("res").classList.remove("on");
+  campos[0].focus();
 }
+
+// Digitação: hora -> minutos -> próxima hora -> minutos -> calcula
+const campos = ["ih","im","fh","fm"].map($);
+const LIMITE = {ih:23, im:59, fh:23, fm:59};
+campos.forEach((el, i) => {
+  const lim = LIMITE[el.id];
+  el.addEventListener("focus", () => setTimeout(() => el.select(), 0));
+  el.addEventListener("input", () => {
+    el.value = el.value.replace(/\D/g, "").slice(0, 2);
+    // 1º dígito que não pode iniciar um número válido (ex.: 3 nas horas, 7 nos minutos): completa com zero
+    if(el.value.length === 1 && Number(el.value) > Math.floor(lim / 10)) el.value = "0" + el.value;
+    if(el.value.length === 2){
+      if(Number(el.value) > lim) el.value = String(lim);
+      if(i < 3) campos[i + 1].focus();
+      else { el.blur(); calcular(); }
+    }
+  });
+  el.addEventListener("keydown", e => {
+    if(e.key === "Backspace" && el.value === "" && i > 0){ e.preventDefault(); campos[i - 1].focus(); }
+    if(e.key === "Enter"){ e.preventDefault(); el.blur(); calcular(); }
+  });
+  el.addEventListener("blur", () => { if(el.value.length === 1) el.value = "0" + el.value; });
+});
+
 $("calc").addEventListener("click", calcular);
 $("limpar").addEventListener("click", limpar);
 
