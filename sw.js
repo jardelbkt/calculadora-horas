@@ -1,5 +1,5 @@
 // Mude a versão sempre que atualizar qualquer arquivo do app
-const CACHE = "calc-horas-v9";
+const CACHE = "calc-horas-v10";
 const ARQUIVOS = [
   "./", "./index.html", "./manifest.webmanifest",
   "./icons/icon-192.png", "./icons/icon-512.png",

@@ -233,8 +233,9 @@ $("vcalc").addEventListener("click", calcularVel);
 $("vlimpar").addEventListener("click", limparVel);
 
 /* Mantém o campo visível quando o teclado abre */
+const celular = matchMedia("(pointer: coarse)"); // só telas de toque (celular/tablet)
 document.addEventListener("focusin", e => {
-  if(!e.target.matches(".time input")) return;
+  if(!celular.matches || !e.target.matches(".time input")) return;
   document.body.classList.add("kb"); // dá espaço extra para a página poder rolar
   setTimeout(() => e.target.scrollIntoView({ block: "center", behavior: "smooth" }), 300);
 });
