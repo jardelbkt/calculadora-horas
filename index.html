@@ -175,6 +175,9 @@ function calcular(){
 function limpar(){
   campos.forEach(c => c.value = "");
   $("erro").textContent = ""; $("res").classList.remove("on");
+  // Limpa também o tempo que veio para a velocidade média (a distância é mantida)
+  $("vh").value = ""; $("vm").value = "";
+  $("verro").textContent = ""; $("vres").classList.remove("on");
   campos[0].focus();
 }
 ligar(campos, [23,59,23,59], [2,2,2,2], calcular);
