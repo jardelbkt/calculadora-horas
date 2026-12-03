@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Calculadora de Horas</title>
 <meta name="theme-color" content="#FFFFFF">
 <link rel="manifest" href="manifest.webmanifest">
@@ -21,6 +21,7 @@
   header img{height:44px;width:auto}
   header h1{margin:0;font-size:1.1rem;font-weight:600;color:var(--primary)}
   main{max-width:1000px;margin:0 auto;padding:20px 20px calc(24px + env(safe-area-inset-bottom))}
+  body.kb main{padding-bottom:320px}
   .grid{display:grid;grid-template-columns:1fr;gap:20px;align-items:start}
   @media(min-width:760px){.grid{grid-template-columns:1fr 1fr}}
   .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
@@ -230,6 +231,19 @@ ligar(tempo, [99,59], [2,2], calcularVel);
 tempo.forEach(c => c.addEventListener("input", atualizarVel));
 $("vcalc").addEventListener("click", calcularVel);
 $("vlimpar").addEventListener("click", limparVel);
+
+/* Mantém o campo visível quando o teclado abre */
+document.addEventListener("focusin", e => {
+  if(!e.target.matches(".time input")) return;
+  document.body.classList.add("kb"); // dá espaço extra para a página poder rolar
+  setTimeout(() => e.target.scrollIntoView({ block: "center", behavior: "smooth" }), 300);
+});
+document.addEventListener("focusout", () => {
+  setTimeout(() => {
+    const a = document.activeElement;
+    if(!a || !a.matches(".time input")) document.body.classList.remove("kb");
+  }, 150);
+});
 
 /* Modo offline */
 if("serviceWorker" in navigator){
