@@ -147,6 +147,7 @@ function ligar(lista, limites, tamanhos, aoFinal){
 
 /* ---------- 1) Diferença entre horários ---------- */
 const campos = ["ih","im","fh","fm"].map($);
+let calculado = false; // vira true depois do 1º cálculo; a partir daí tudo recalcula sozinho
 
 function lerHora(h, m){
   if(h.value === "") return null;
@@ -166,6 +167,7 @@ function calcular(){
   $("h").textContent = h; $("m").textContent = m;
   $("txt").textContent = `${plural(h,"hora","horas")} e ${plural(m,"minuto","minutos")}`;
   $("dec").textContent = `(${(d/60).toFixed(2).replace(".",",")} h no formato decimal)`;
+  calculado = true;
   $("res").classList.add("on");
 
   // Leva o tempo calculado para a calculadora de velocidade média
@@ -179,9 +181,19 @@ function limpar(){
   // Limpa também o tempo que veio para a velocidade média (a distância é mantida)
   $("vh").value = ""; $("vm").value = "";
   $("verro").textContent = ""; $("vres").classList.remove("on");
+  calculado = false;
   campos[0].focus();
 }
 ligar(campos, [23,59,23,59], [2,2,2,2], calcular);
+// Depois do 1º cálculo, qualquer mudança em hora ou minuto (inicial ou final) recalcula na hora.
+// Só recalcula com os 4 campos completos (2 dígitos), para não mexer no resultado no meio da digitação.
+function recalcular(){
+  if(calculado && campos.every(c => c.value.length === 2)) calcular();
+}
+campos.forEach(c => {
+  c.addEventListener("input", recalcular);
+  c.addEventListener("blur", recalcular);
+});
 $("calc").addEventListener("click", calcular);
 $("limpar").addEventListener("click", limpar);
 
